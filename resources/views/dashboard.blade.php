@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="{{ asset('assets/images/favicon.svg') }}" />
+
+    <!-- daisyUI components + Tailwind layout utilities (no build step) -->
+    <link rel="stylesheet" href="{{ asset('assets/css/daisyui-5.css') }}" />
+    <script src="{{ asset('assets/js/tailwindcss-4.js') }}"></script>
+    <title>Dashboard - DashSeed</title>
+  </head>
+  <body class="bg-base-200 font-sans text-base-content antialiased">
+    <!-- Desktop sidebar -->
+    <aside
+      id="desktopSidebar"
+      class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-base-300 bg-base-100 lg:flex"
+    >
+      <div class="flex h-16 items-center border-b border-base-300 px-6">
+        <a href="index.html" class="flex items-center gap-2.5 font-semibold tracking-tight">
+          <span
+            class="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral text-sm font-bold text-neutral-content"
+          >
+            DS
+          </span>
+          <span>DashSeed</span>
+        </a>
+      </div>
+      <nav class="flex-1 overflow-y-auto p-2" aria-label="Main navigation">
+        <!-- Move menu-active and aria-current to this page's link. -->
+        <ul class="menu w-full gap-1">
+          <li>
+            <a href="index.html" class="menu-active" aria-current="page">
+              <svg
+                class="size-5 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+              </svg>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="table.html">
+              <svg
+                class="size-5 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                <path d="M3 10h18M9 4v16"></path>
+              </svg>
+              <span>Data Table</span>
+            </a>
+          </li>
+          <li>
+            <a href="form.html">
+              <svg
+                class="size-5 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 20h4l10.5-10.5a2.8 2.8 0 0 0-4-4L4 16v4Z"></path>
+                <path d="m13.5 6.5 4 4"></path>
+              </svg>
+              <span>Forms</span>
+            </a>
+          </li>
+          <li>
+            <a href="components.html">
+              <svg
+                class="size-5 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m12 3 9 5-9 5-9-5 9-5Z"></path>
+                <path d="m3 12 9 5 9-5M3 16l9 5 9-5"></path>
+              </svg>
+              <span>Components</span>
+            </a>
+          </li>
+          <li>
+            <a href="blank.html">
+              <svg
+                class="size-5 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 3h8l4 4v14H6z"></path>
+                <path d="M14 3v5h5"></path>
+              </svg>
+              <span>Blank Page</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <div class="border-t border-base-300 p-4">
+        <!-- Account dropdown: native details handles opening and closing. -->
+        <details class="dropdown dropdown-top w-full" data-account-menu>
+          <summary class="btn btn-ghost h-auto w-full justify-start gap-3 p-2 text-left">
+            <span
+              class="flex size-9 shrink-0 items-center justify-center rounded-full bg-base-200 text-xs font-semibold"
+              aria-hidden="true"
+            >
+              AD
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-sm font-medium">Admin User</span>
+              <span class="block truncate text-xs font-normal text-base-content/60">
+                admin@example.com
+              </span>
+            </span>
+            <svg
+              class="size-4 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m8 9 4-4 4 4M8 15l4 4 4-4" />
+            </svg>
+          </summary>
+          <ul
+            class="dropdown-content menu z-10 mb-2 w-full rounded-box border border-base-300 bg-base-100 p-2 shadow-lg"
+            aria-label="Account actions"
+          >
+            <!-- Edit profile opens the profile page; Log out opens the login page. -->
+            <li>
+              <a href="profile.html">
+                <svg
+                  class="size-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 20h4l10.5-10.5a2.8 2.8 0 0 0-4-4L4 16v4Z" />
+                  <path d="m13.5 6.5 4 4" />
+                </svg>
+                Edit profile
+              </a>
+            </li>
+            <li>
+              <a href="login.html" class="text-error">
+                <svg
+                  class="size-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M9 4H5v16h4M13 8l4 4-4 4M9 12h12" />
+                </svg>
+                Log out
+              </a>
+            </li>
+          </ul>
+        </details>
+      </div>
+    </aside>
+
+    <!-- Mobile sidebar -->
+    <div
+      id="sidebarBackdrop"
+      class="fixed inset-0 z-40 hidden bg-zinc-950/30 lg:hidden"
+      aria-hidden="true"
+    ></div>
+    <aside
+      id="mobileSidebar"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Main menu"
+      aria-hidden="true"
+      inert
+      class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col border-r border-base-300 bg-base-100 transition-transform duration-200 lg:hidden"
+    >
+      <div class="flex h-16 items-center justify-between border-b border-base-300 px-5">
+        <a href="index.html" class="flex items-center gap-2.5 font-semibold tracking-tight">
+          <span
+            class="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral text-sm font-bold text-neutral-content"
+          >
+            DS
+          </span>
+          <span>DashSeed</span>
+        </a>
+        <button
+          id="closeSidebar"
+          type="button"
+          class="btn btn-ghost btn-square"
+          aria-label="Close menu"
+        >
+          <svg
+            class="size-5 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="m6 6 12 12M18 6 6 18"></path>
+          </svg>
+        </button>
+      </div>
+      <nav class="flex-1 overflow-y-auto p-2" aria-label="Main navigation">
+        <!-- Move menu-active and aria-current to this page's link. -->
+        <ul class="menu w-full gap-1">
+          <li>
+            <a href="index.html" class="menu-active" aria-current="page">
+              <svg
+                class="size-5 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+              </svg>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="table.html">
+              <svg
+                class="size-5 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                <path d="M3 10h18M9 4v16"></path>
+              </svg>
+              <span>Data Table</span>
+            </a>
+          </li>
+          <li>
+            <a href="form.html">
+              <svg
+                class="size-5 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 20h4l10.5-10.5a2.8 2.8 0 0 0-4-4L4 16v4Z"></path>
+                <path d="m13.5 6.5 4 4"></path>
+              </svg>
+              <span>Forms</span>
+            </a>
+          </li>
+          <li>
+            <a href="components.html">
+              <svg
+                class="size-5 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m12 3 9 5-9 5-9-5 9-5Z"></path>
+                <path d="m3 12 9 5 9-5M3 16l9 5 9-5"></path>
+              </svg>
+              <span>Components</span>
+            </a>
+          </li>
+          <li>
+            <a href="blank.html">
+              <svg
+                class="size-5 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 3h8l4 4v14H6z"></path>
+                <path d="M14 3v5h5"></path>
+              </svg>
+              <span>Blank Page</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <div class="border-t border-base-300 p-4">
+        <!-- Account dropdown: native details handles opening and closing. -->
+        <details class="dropdown dropdown-top w-full" data-account-menu>
+          <summary class="btn btn-ghost h-auto w-full justify-start gap-3 p-2 text-left">
+            <span
+              class="flex size-9 shrink-0 items-center justify-center rounded-full bg-base-200 text-xs font-semibold"
+              aria-hidden="true"
+            >
+              AD
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-sm font-medium">Admin User</span>
+              <span class="block truncate text-xs font-normal text-base-content/60">
+                admin@example.com
+              </span>
+            </span>
+            <svg
+              class="size-4 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m8 9 4-4 4 4M8 15l4 4 4-4" />
+            </svg>
+          </summary>
+          <ul
+            class="dropdown-content menu z-10 mb-2 w-full rounded-box border border-base-300 bg-base-100 p-2 shadow-lg"
+            aria-label="Account actions"
+          >
+            <!-- Edit profile opens the profile page; Log out opens the login page. -->
+            <li>
+              <a href="profile.html">
+                <svg
+                  class="size-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 20h4l10.5-10.5a2.8 2.8 0 0 0-4-4L4 16v4Z" />
+                  <path d="m13.5 6.5 4 4" />
+                </svg>
+                Edit profile
+              </a>
+            </li>
+            <li>
+              <a href="login.html" class="text-error">
+                <svg
+                  class="size-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M9 4H5v16h4M13 8l4 4-4 4M9 12h12" />
+                </svg>
+                Log out
+              </a>
+            </li>
+          </ul>
+        </details>
+      </div>
+    </aside>
+    <div id="pageWrapper" class="min-h-screen lg:pl-64">
+      <!-- Topbar -->
+      <header
+        class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-base-300 bg-base-100 px-4 sm:px-6 lg:px-8"
+      >
+        <button
+          id="openSidebar"
+          type="button"
+          class="btn btn-ghost btn-square shrink-0"
+          aria-label="Toggle sidebar"
+          aria-controls="mobileSidebar"
+          aria-expanded="false"
+        >
+          <svg
+            class="size-5 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </header>
+      <!-- Page content: customize this section for each screen -->
+      <main class="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
+        <div class="space-y-8">
+          <div>
+            <p class="text-sm text-base-content/60">Overview</p>
+            <h1 class="mt-1 text-2xl font-semibold tracking-tight">Welcome back</h1>
+          </div>
+          <!-- Summary cards: Tailwind controls the grid; daisyUI styles each card -->
+          <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <article class="card card-border bg-base-100">
+              <div class="card-body gap-0">
+                <p class="text-sm text-base-content/60">Total Users</p>
+                <div class="mt-2 flex items-end justify-between">
+                  <p class="text-3xl font-semibold">1,248</p>
+                  <span class="badge badge-soft badge-success badge-sm">+12%</span>
+                </div>
+              </div>
+            </article>
+            <article class="card card-border bg-base-100">
+              <div class="card-body gap-0">
+                <p class="text-sm text-base-content/60">Orders</p>
+                <div class="mt-2 flex items-end justify-between">
+                  <p class="text-3xl font-semibold">342</p>
+                  <span class="badge badge-soft badge-info badge-sm">+8%</span>
+                </div>
+              </div>
+            </article>
+            <article class="card card-border bg-base-100">
+              <div class="card-body gap-0">
+                <p class="text-sm text-base-content/60">Revenue</p>
+                <div class="mt-2 flex items-end justify-between">
+                  <p class="text-3xl font-semibold">$12.4k</p>
+                  <span class="badge badge-soft badge-success badge-sm">+16%</span>
+                </div>
+              </div>
+            </article>
+            <article class="card card-border bg-base-100">
+              <div class="card-body gap-0">
+                <p class="text-sm text-base-content/60">Pending</p>
+                <div class="mt-2 flex items-end justify-between">
+                  <p class="text-3xl font-semibold">24</p>
+                  <span class="badge badge-soft badge-warning badge-sm">Review</span>
+                </div>
+              </div>
+            </article>
+          </section>
+          <section class="grid gap-6 xl:grid-cols-3">
+            <div class="card card-border min-w-0 overflow-hidden bg-base-100 xl:col-span-2">
+              <div class="flex items-center justify-between border-b border-base-300 px-5 py-4">
+                <div>
+                  <h2 class="font-semibold">Recent records</h2>
+                  <p class="mt-1 text-xs text-base-content/60">Example reusable table block</p>
+                </div>
+                <a href="table.html" class="link link-hover text-sm">View all</a>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="table">
+                  <thead class="bg-base-200">
+                    <tr>
+                      <th>Name</th>
+                      <th>Status</th>
+                      <th>Date</th>
+                      <th class="text-right">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="font-medium">John Doe</td>
+                      <td>
+                        <span class="badge badge-soft badge-success badge-sm">Active</span>
+                      </td>
+                      <td class="text-base-content/60">Sep 20, 2026</td>
+                      <td class="text-right">$120.00</td>
+                    </tr>
+                    <tr>
+                      <td class="font-medium">Mia Chen</td>
+                      <td>
+                        <span class="badge badge-soft badge-warning badge-sm">Pending</span>
+                      </td>
+                      <td class="text-base-content/60">Sep 19, 2026</td>
+                      <td class="text-right">$84.00</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card card-border bg-base-100">
+              <div class="card-body">
+                <h2 class="card-title text-base">Quick actions</h2>
+                <ul class="menu w-full gap-2 p-0">
+                  <li>
+                    <a href="form.html" class="block">
+                      <p class="text-sm font-medium">Create new record</p>
+                      <p class="mt-1 text-xs text-base-content/60">
+                        Open the general form template.
+                      </p>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="table.html" class="block">
+                      <p class="text-sm font-medium">Manage records</p>
+                      <p class="mt-1 text-xs text-base-content/60">Open the table template.</p>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="blank.html" class="block">
+                      <p class="text-sm font-medium">Start a new page</p>
+                      <p class="mt-1 text-xs text-base-content/60">Use the blank starter screen.</p>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <!-- Responsive sidebar toggle and account dropdown interactions -->
+    <script src="assets/js/app.js"></script>
+  </body>
+</html>

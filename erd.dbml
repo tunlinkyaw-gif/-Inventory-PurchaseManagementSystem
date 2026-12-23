@@ -1,0 +1,172 @@
+// Golden Supply Trading — Inventory & Purchase Management System (Phase I)
+// Paste this file into https://dbdiagram.io/
+
+Project inventory_purchase {
+  database_type: 'MySQL'
+  Note: '''
+    One warehouse. Stock is a movement ledger.
+    Draft and cancelled purchases never change quantity.
+    Posted movements and received purchases are immutable.
+  '''
+}
+
+Enum user_role {
+  owner
+  staff
+}
+
+Enum purchase_status {
+  draft
+  received
+  cancelled
+}
+
+Enum movement_type {
+  opening
+  receipt
+  issue
+  count_adjustment
+}
+
+Enum movement_direction {
+  in
+  out
+}
+
+Enum movement_source_type {
+  purchase
+  issue
+  adjustment
+}
+
+TableGroup masters {
+  users
+  categories
+  products
+  suppliers
+}
+
+TableGroup purchasing {
+  purchases
+  purchase_items
+}
+
+TableGroup inventory {
+  stock_movements
+}
+
+Table users {
+  id bigint [pk, increment]
+  name varchar(100) [not null]
+  email varchar(150) [unique, not null]
+  password varchar(255) [not null]
+  role user_role [not null, note: 'owner creates staff accounts; no public registration']
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Guests can only sign in. Owner manages users and masters.'
+}
+
+Table categories {
+  id bigint [pk, increment]
+  name varchar(100) [not null]
+  is_active boolean [not null, default: true, note: 'archive instead of delete']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table products {
+  id bigint [pk, increment]
+  sku varchar(50) [unique, not null]
+  name varchar(150) [not null]
+  category_id bigint [not null, ref: > categories.id]
+  unit varchar(30) [not null, note: 'fixed unit; no conversion']
+  low_stock_threshold int [not null, default: 0, note: 'nonnegative whole number']
+  current_quantity int [not null, default: 0, note: 'cached balance; movements are source of truth']
+  is_active boolean [not null, default: true]
+  created_at timestamp
+  updated_at timestamp
+
+  Note: '''
+    Starts at quantity 0. Owner records opening stock as a movement.
+    Low stock when current_quantity <= low_stock_threshold.
+    Do not archive if stock > 0 or product is on an open draft.
+  '''
+}
+
+Table suppliers {
+  id bigint [pk, increment]
+  name varchar(150) [not null]
+  contact_name varchar(100)
+  phone varchar(30)
+  is_active boolean [not null, default: true]
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Do not archive while the supplier is on an open draft.'
+}
+
+Table purchases {
+  id bigint [pk, increment]
+  reference varchar(50) [unique, not null]
+  supplier_id bigint [not null]
+  created_by bigint [not null]
+  order_date date [not null, note: 'today or earlier']
+  status purchase_status [not null, default: 'draft']
+  total_amount int [not null, default: 0, note: 'sum of line totals, whole MMK; no tax/discount/shipping']
+  received_date date [note: 'null until received; today on receipt']
+  received_by bigint [note: 'null until received']
+  created_at timestamp
+  updated_at timestamp
+
+  Note: '''
+    One active supplier per purchase. Drafts may be edited or cancelled (no stock change).
+    Received and cancelled cannot be edited or deleted. No partial receipts.
+  '''
+}
+
+Table purchase_items {
+  id bigint [pk, increment]
+  purchase_id bigint [not null]
+  product_id bigint [not null]
+  quantity int [not null, note: 'positive whole units']
+  unit_cost int [not null, note: 'positive whole MMK']
+  line_total int [not null, note: 'quantity × unit_cost']
+
+  indexes {
+    (purchase_id, product_id) [unique, name: 'uk_purchase_product']
+  }
+
+  Note: 'At least one line per purchase. A product appears only once per purchase.'
+}
+
+Table stock_movements {
+  id bigint [pk, increment]
+  product_id bigint [not null]
+  posted_by bigint [not null]
+  type movement_type [not null]
+  direction movement_direction [not null]
+  quantity int [not null, note: 'positive whole units']
+  movement_date date [not null, note: 'today only in v1; no backdating']
+  reason_or_reference varchar(255) [not null]
+  source_type movement_source_type
+  source_id bigint [note: 'purchase id for receipts; no hard FK because issues/adjustments also use this']
+  purchase_id bigint [note: 'set only for receipt movements']
+  posted_at timestamp [not null, note: 'immutable after insert']
+
+  Note: '''
+    Posted rows are never edited.
+    current_quantity = sum(in) − sum(out).
+    Reject any operation that would make stock negative.
+    Receipt posts every line in one transaction or none.
+  '''
+}
+
+Ref: purchases.supplier_id > suppliers.id
+Ref: purchases.created_by > users.id
+Ref: purchases.received_by > users.id
+Ref: purchase_items.purchase_id > purchases.id
+Ref: purchase_items.product_id > products.id
+Ref: stock_movements.product_id > products.id
+Ref: stock_movements.posted_by > users.id
+Ref: stock_movements.purchase_id > purchases.id

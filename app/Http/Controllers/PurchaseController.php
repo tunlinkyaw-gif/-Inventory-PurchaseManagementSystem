@@ -2,74 +2,104 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\PurchaseStatus;
 use App\Http\Requests\StorePurchaseRequest;
+use App\Http\Requests\UpdatePurchaseRequest;
 use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\Supplier;
-use App\Services\StockService;
+use App\Services\PurchaseReceiptService;
+use App\Services\PurchaseService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class PurchaseController extends Controller
 {
-    public function index(): View
+    public function __construct(
+        private PurchaseService $purchases,
+        private PurchaseReceiptService $receipts,
+    ) {}
+
+    public function index(Request $request): View
     {
-        $purchases = Purchase::with('supplier')->latest()->paginate(20);
+        $this->authorize('viewAny', Purchase::class);
+
+        $purchases = Purchase::query()
+            ->with('supplier')
+            ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')))
+            ->when($request->string('q')->trim()->isNotEmpty(), function ($query) use ($request): void {
+                $search = '%'.$request->string('q')->trim().'%';
+                $query->where('reference', 'like', $search);
+            })
+            ->latest()
+            ->paginate(20)
+            ->withQueryString();
 
         return view('purchases.index', compact('purchases'));
     }
 
     public function create(): View
     {
-        return view('purchases.create', [
-            'suppliers' => Supplier::where('is_active', true)->orderBy('name')->get(),
-            'products' => Product::where('is_active', true)->orderBy('name')->get(),
-        ]);
+        return view('purchases.create', $this->formData());
     }
 
     public function store(StorePurchaseRequest $request): RedirectResponse
     {
-        $data = $request->validated();
-        $items = collect($data['items'])->filter(fn (array $item) => ! empty($item['product_id']))->map(fn (array $item) => [
-            'product_id' => (int) $item['product_id'],
-            'quantity' => (int) $item['quantity'],
-            'unit_cost' => (int) $item['unit_cost'],
-        ]);
-        if ($items->isEmpty()) {
-            throw ValidationException::withMessages(['items' => 'At least one purchase line is required.']);
-        }
+        $purchase = $this->purchases->createDraft($request->validated(), $request->user());
 
-        $purchase = Purchase::create([
-            'reference' => $data['reference'],
-            'supplier_id' => $data['supplier_id'],
-            'created_by' => $request->user()->id,
-            'order_date' => $data['order_date'],
-            'status' => PurchaseStatus::Draft,
-            'total_amount' => $items->sum(fn (array $item) => $item['quantity'] * $item['unit_cost']),
-        ]);
-
-        foreach ($items as $item) {
-            $purchase->items()->create([...$item, 'line_total' => $item['quantity'] * $item['unit_cost']]);
-        }
-
-        return redirect()->route('purchases.index')->with('status', 'Draft purchase created.');
+        return redirect()->route('purchases.show', $purchase)->with('status', 'Draft purchase created.');
     }
 
-    public function receive(Purchase $purchase, StockService $stock): RedirectResponse
+    public function show(Purchase $purchase): View
+    {
+        $purchase->load(['supplier', 'items.product', 'creator', 'receiver']);
+
+        return view('purchases.show', compact('purchase'));
+    }
+
+    public function edit(Purchase $purchase): View
+    {
+        $this->authorize('update', $purchase);
+        $purchase->load('items');
+
+        return view('purchases.edit', [
+            ...$this->formData(),
+            'purchase' => $purchase,
+        ]);
+    }
+
+    public function update(UpdatePurchaseRequest $request, Purchase $purchase): RedirectResponse
+    {
+        $this->purchases->updateDraft($purchase, $request->validated());
+
+        return redirect()->route('purchases.show', $purchase)->with('status', 'Draft purchase updated.');
+    }
+
+    public function receive(Request $request, Purchase $purchase): RedirectResponse
     {
         $this->authorize('receive', $purchase);
-        $stock->receive($purchase);
+        $this->receipts->receive($purchase, $request->user()->id);
 
-        return back()->with('status', 'Purchase received.');
+        return redirect()->route('purchases.show', $purchase)->with('status', 'Purchase received.');
     }
 
     public function cancel(Purchase $purchase): RedirectResponse
     {
         $this->authorize('cancel', $purchase);
-        $purchase->update(['status' => PurchaseStatus::Cancelled]);
+        $this->purchases->cancel($purchase);
 
-        return back()->with('status', 'Purchase cancelled.');
+        return redirect()->route('purchases.show', $purchase)->with('status', 'Purchase cancelled.');
+    }
+
+    /**
+     * @return array{suppliers: Collection<int, Supplier>, products: Collection<int, Product>}
+     */
+    private function formData(): array
+    {
+        return [
+            'suppliers' => Supplier::query()->active()->orderBy('name')->get(),
+            'products' => Product::query()->active()->orderBy('name')->get(),
+        ];
     }
 }

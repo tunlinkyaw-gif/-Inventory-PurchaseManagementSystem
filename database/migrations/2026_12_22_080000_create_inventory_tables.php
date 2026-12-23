@@ -30,6 +30,7 @@ return new class extends Migration
             $table->foreignId('category_id')->constrained()->restrictOnDelete();
             $table->string('sku')->unique();
             $table->string('name');
+            $table->string('unit')->default('piece');
             $table->unsignedBigInteger('current_quantity')->default(0);
             $table->unsignedBigInteger('low_stock_threshold')->default(0);
             $table->boolean('is_active')->default(true);

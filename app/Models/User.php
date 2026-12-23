@@ -35,4 +35,9 @@ class User extends Authenticatable
     {
         return $this->role === UserRole::Owner;
     }
+
+    public function isStaff(): bool
+    {
+        return $this->role === UserRole::Staff;
+    }
 }

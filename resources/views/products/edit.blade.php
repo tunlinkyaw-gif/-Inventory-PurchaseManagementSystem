@@ -1,0 +1,6 @@
+<x-app-layout><x-slot name="header">Edit product</x-slot><div class="mx-auto max-w-xl p-6"><form method="POST" action="{{ route('products.update',$product) }}" class="rounded bg-white p-6 shadow">@csrf @method('PUT')
+<label class="block">Category<select name="category_id" class="mt-1 w-full rounded border">@foreach($categories as $category)<option value="{{ $category->id }}" @selected(old('category_id',$product->category_id)==$category->id)>{{ $category->name }}</option>@endforeach</select></label>
+@foreach(['sku'=>'SKU','name'=>'Name','unit'=>'Unit','low_stock_threshold'=>'Low-stock threshold'] as $field=>$label)<label class="mt-3 block">{{ $label }}<input name="{{ $field }}" value="{{ old($field,$product->$field) }}" type="{{ $field === 'low_stock_threshold' ? 'number' : 'text' }}" class="mt-1 w-full rounded border"></label>@endforeach
+@foreach($errors->all() as $error)<p class="mt-2 text-sm text-red-600">{{ $error }}</p>@endforeach
+<button class="mt-4 rounded bg-indigo-600 px-4 py-2 text-white">Save</button></form>
+@can('archive',$product)<form method="POST" action="{{ route('products.archive',$product) }}" class="mt-4">@csrf<button class="rounded bg-red-600 px-4 py-2 text-white">Archive</button></form>@endcan</div></x-app-layout>

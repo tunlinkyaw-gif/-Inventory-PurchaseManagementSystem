@@ -1,0 +1,5 @@
+<x-app-layout><x-slot name="header">Purchase {{ $purchase->reference }}</x-slot><div class="mx-auto max-w-5xl p-6">
+<div class="rounded bg-white p-6 shadow">
+<dl class="grid grid-cols-2 gap-4"><div><dt class="text-sm text-gray-500">Supplier</dt><dd>{{ $purchase->supplier->name }}</dd></div><div><dt class="text-sm text-gray-500">Status</dt><dd>{{ $purchase->status->value }}</dd></div><div><dt class="text-sm text-gray-500">Order date</dt><dd>{{ $purchase->order_date }}</dd></div><div><dt class="text-sm text-gray-500">Total</dt><dd>{{ number_format($purchase->total_amount) }} MMK</dd></div></dl>
+<table class="mt-6 min-w-full"><thead><tr><th class="p-2 text-left">Product</th><th>Quantity</th><th>Unit cost</th><th>Line total</th></tr></thead><tbody>@foreach($purchase->items as $item)<tr class="border-t"><td class="p-2">{{ $item->product->name }}</td><td>{{ $item->quantity }}</td><td>{{ number_format($item->unit_cost) }}</td><td>{{ number_format($item->line_total) }}</td></tr>@endforeach</tbody></table>
+</div></div></x-app-layout>

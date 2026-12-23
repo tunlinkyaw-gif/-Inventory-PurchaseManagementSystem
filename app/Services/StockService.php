@@ -14,10 +14,10 @@ use Illuminate\Validation\ValidationException;
 
 class StockService
 {
-    public function issue(int $productId, int $quantity, int $postedBy, ?string $reason = null): void
+    public function issue(int $productId, int $quantity, int $postedBy, string $reason): void
     {
         DB::transaction(function () use ($productId, $quantity, $postedBy, $reason): void {
-            $product = Product::lockForUpdate()->findOrFail($productId);
+            $product = Product::query()->lockForUpdate()->findOrFail($productId);
 
             if ($product->current_quantity < $quantity) {
                 throw ValidationException::withMessages(['quantity' => 'Not enough stock.']);
@@ -28,28 +28,28 @@ class StockService
         });
     }
 
-    public function opening(int $productId, int $quantity, int $postedBy): void
+    public function opening(int $productId, int $quantity, int $postedBy, ?string $reason = null): void
     {
-        DB::transaction(function () use ($productId, $quantity, $postedBy): void {
-            $product = Product::lockForUpdate()->findOrFail($productId);
+        DB::transaction(function () use ($productId, $quantity, $postedBy, $reason): void {
+            $product = Product::query()->lockForUpdate()->findOrFail($productId);
 
             if ($product->current_quantity !== 0) {
                 throw ValidationException::withMessages(['quantity' => 'Opening stock can only be posted when quantity is zero.']);
             }
 
-            $this->post($product, MovementType::Opening, MovementDirection::In, $quantity, $postedBy, MovementSourceType::Manual);
+            $this->post($product, MovementType::Opening, MovementDirection::In, $quantity, $postedBy, MovementSourceType::Manual, null, $reason);
             $product->increment('current_quantity', $quantity);
         });
     }
 
-    public function count(int $productId, int $countedQuantity, int $postedBy, ?string $reason = null): void
+    public function count(int $productId, int $countedQuantity, int $postedBy, string $reason): void
     {
         DB::transaction(function () use ($productId, $countedQuantity, $postedBy, $reason): void {
-            $product = Product::lockForUpdate()->findOrFail($productId);
+            $product = Product::query()->lockForUpdate()->findOrFail($productId);
             $difference = $countedQuantity - $product->current_quantity;
 
             if ($difference === 0) {
-                return;
+                throw ValidationException::withMessages(['quantity' => 'Counted quantity matches current stock. No adjustment is required.']);
             }
 
             $direction = $difference > 0 ? MovementDirection::In : MovementDirection::Out;
@@ -58,10 +58,10 @@ class StockService
         });
     }
 
-    public function receive(Purchase $purchase): void
+    public function receive(Purchase $purchase, int $receivedBy): void
     {
-        DB::transaction(function () use ($purchase): void {
-            $purchase = Purchase::lockForUpdate()->findOrFail($purchase->id);
+        DB::transaction(function () use ($purchase, $receivedBy): void {
+            $purchase = Purchase::query()->lockForUpdate()->findOrFail($purchase->id);
 
             if ($purchase->status !== PurchaseStatus::Draft) {
                 return;
@@ -69,18 +69,23 @@ class StockService
 
             $purchase->load('items');
             $productIds = $purchase->items->pluck('product_id')->all();
-            $products = Product::whereKey($productIds)->lockForUpdate()->get()->keyBy('id');
+            $products = Product::query()->whereKey($productIds)->lockForUpdate()->get()->keyBy('id');
 
             foreach ($purchase->items as $item) {
                 $product = $products->get($item->product_id);
-                $this->post($product, MovementType::Receipt, MovementDirection::In, $item->quantity, auth()->id(), MovementSourceType::Purchase, $purchase->id);
+
+                if ($product === null) {
+                    throw ValidationException::withMessages(['items' => 'A product on this purchase is no longer available.']);
+                }
+
+                $this->post($product, MovementType::Receipt, MovementDirection::In, $item->quantity, $receivedBy, MovementSourceType::Purchase, $purchase->id, $purchase->reference);
                 $product->increment('current_quantity', $item->quantity);
             }
 
             $purchase->forceFill([
                 'status' => PurchaseStatus::Received,
                 'received_date' => now()->toDateString(),
-                'received_by' => auth()->id(),
+                'received_by' => $receivedBy,
             ])->save();
         });
     }
@@ -95,7 +100,7 @@ class StockService
         ?int $purchaseId = null,
         ?string $reason = null,
     ): void {
-        StockMovement::create([
+        StockMovement::query()->create([
             'product_id' => $product->id,
             'purchase_id' => $purchaseId,
             'type' => $type,

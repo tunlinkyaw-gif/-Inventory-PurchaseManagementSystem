@@ -1,0 +1,58 @@
+Table users {
+  id bigint [pk]
+  name varchar
+  email varchar [unique]
+  password varchar
+  role varchar
+}
+
+Table categories {
+  id bigint [pk]
+  name varchar
+  is_active boolean
+}
+
+Table suppliers {
+  id bigint [pk]
+  name varchar
+  is_active boolean
+}
+
+Table products {
+  id bigint [pk]
+  category_id bigint [ref: > categories.id]
+  sku varchar [unique]
+  name varchar
+  unit varchar
+  current_quantity bigint
+  low_stock_threshold bigint
+  is_active boolean
+}
+
+Table purchases {
+  id bigint [pk]
+  reference varchar [unique]
+  supplier_id bigint [ref: > suppliers.id]
+  created_by bigint [ref: > users.id]
+  status varchar
+  total_amount bigint
+}
+
+Table purchase_items {
+  id bigint [pk]
+  purchase_id bigint [ref: > purchases.id]
+  product_id bigint [ref: > products.id]
+  quantity bigint
+  unit_cost bigint
+  line_total bigint
+}
+
+Table stock_movements {
+  id bigint [pk]
+  product_id bigint [ref: > products.id]
+  purchase_id bigint [ref: > purchases.id]
+  type varchar
+  direction varchar
+  quantity bigint
+  posted_by bigint [ref: > users.id]
+}

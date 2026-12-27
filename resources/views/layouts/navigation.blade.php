@@ -1,101 +1,59 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex min-w-0">
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
-                    </a>
-                </div>
-
-                <div class="hidden space-x-6 sm:-my-px sm:ms-8 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        {{ __('Dashboard') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('purchases.index')" :active="request()->routeIs('purchases.*')">
-                        {{ __('Purchases') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('products.index')" :active="request()->routeIs('products.*')">
-                        {{ __('Products') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('stock.create')" :active="request()->routeIs('stock.*')">
-                        {{ __('Stock') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('reports.stock')" :active="request()->routeIs('reports.*')">
-                        {{ __('Reports') }}
-                    </x-nav-link>
-                </div>
-            </div>
-
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
-                <x-dropdown align="right" width="48">
-                    <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->name }}</div>
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
-                        </button>
-                    </x-slot>
-
-                    <x-slot name="content">
-                        <x-dropdown-link :href="route('categories.index')">{{ __('Categories') }}</x-dropdown-link>
-                        <x-dropdown-link :href="route('suppliers.index')">{{ __('Suppliers') }}</x-dropdown-link>
-                        @can('manage-users')
-                            <x-dropdown-link :href="route('staff.index')">{{ __('Staff') }}</x-dropdown-link>
-                        @endcan
-                        <x-dropdown-link :href="route('profile.edit')">{{ __('Profile') }}</x-dropdown-link>
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <x-dropdown-link :href="route('logout')" onclick="event.preventDefault(); this.closest('form').submit();">
-                                {{ __('Log Out') }}
-                            </x-dropdown-link>
-                        </form>
-                    </x-slot>
-                </x-dropdown>
-            </div>
-
-            <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-        </div>
+<aside x-data="{ open: false }" class="fixed inset-y-0 left-0 z-40 w-[196px] border-r border-black/10 bg-white">
+    <div class="flex h-[49px] items-center border-b border-black/10 px-4">
+        <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 text-sm font-semibold text-black">
+            <span class="flex h-8 w-8 items-center items-center justify-center rounded-lg bg-black text-xs font-bold text-white">GS</span>
+            <span>Golden Supply</span>
+        </a>
     </div>
 
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">{{ __('Dashboard') }}</x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('purchases.index')" :active="request()->routeIs('purchases.*')">{{ __('Purchases') }}</x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('products.index')" :active="request()->routeIs('products.*')">{{ __('Products') }}</x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('stock.create')" :active="request()->routeIs('stock.*')">{{ __('Stock') }}</x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('reports.stock')" :active="request()->routeIs('reports.*')">{{ __('Reports') }}</x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('categories.index')">{{ __('Categories') }}</x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('suppliers.index')">{{ __('Suppliers') }}</x-responsive-nav-link>
-            @can('manage-users')
-                <x-responsive-nav-link :href="route('staff.index')">{{ __('Staff') }}</x-responsive-nav-link>
-            @endcan
-        </div>
+    <nav class="px-3 py-4">
+        <a href="{{ route('dashboard') }}" class="ds-nav {{ request()->routeIs('dashboard') ? 'ds-nav-active' : '' }}">
+            <span aria-hidden="true">▦</span><span>Dashboard</span>
+        </a>
+        <a href="{{ route('purchases.index') }}" class="ds-nav {{ request()->routeIs('purchases.*') ? 'ds-nav-active' : '' }}">
+            <span aria-hidden="true">▤</span><span>Purchases</span>
+        </a>
+        <a href="{{ route('products.index') }}" class="ds-nav {{ request()->routeIs('products.*') ? 'ds-nav-active' : '' }}">
+            <span aria-hidden="true">◇</span><span>Products</span>
+        </a>
+        <a href="{{ route('stock.create') }}" class="ds-nav {{ request()->routeIs('stock.*') ? 'ds-nav-active' : '' }}">
+            <span aria-hidden="true">↔</span><span>Stock</span>
+        </a>
+        <a href="{{ route('reports.stock') }}" class="ds-nav {{ request()->routeIs('reports.*') ? 'ds-nav-active' : '' }}">
+            <span aria-hidden="true">▥</span><span>Reports</span>
+        </a>
 
-        <div class="pt-4 pb-1 border-t border-gray-200">
-            <div class="px-4">
-                <div class="font-medium text-base text-gray-800">{{ Auth::user()->name }}</div>
-                <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
-            </div>
-            <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">{{ __('Profile') }}</x-responsive-nav-link>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <x-responsive-nav-link :href="route('logout')" onclick="event.preventDefault(); this.closest('form').submit();">
-                        {{ __('Log Out') }}
-                    </x-responsive-nav-link>
-                </form>
-            </div>
-        </div>
+        @can('manage-users')
+            <div class="my-3 border-t border-black/10"></div>
+            <a href="{{ route('categories.index') }}" class="ds-nav {{ request()->routeIs('categories.*') ? 'ds-nav-active' : '' }}">
+                <span aria-hidden="true">○</span><span>Categories</span>
+            </a>
+            <a href="{{ route('suppliers.index') }}" class="ds-nav {{ request()->routeIs('suppliers.*') ? 'ds-nav-active' : '' }}">
+                <span aria-hidden="true">○</span><span>Suppliers</span>
+            </a>
+            <a href="{{ route('staff.index') }}" class="ds-nav {{ request()->routeIs('staff.*') ? 'ds-nav-active' : '' }}">
+                <span aria-hidden="true">○</span><span>Staff</span>
+            </a>
+        @endcan
+    </nav>
+
+    <div class="absolute bottom-0 left-0 right-0 border-t border-black/10 bg-white p-3">
+        <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 rounded-md px-1 py-2 text-xs text-black">
+            <span class="flex h-8 w-8 items-center justify-center rounded-md bg-black text-xs font-bold text-white">
+                {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
+            </span>
+            <span class="min-w-0">
+                <span class="block truncate font-semibold">{{ Auth::user()->name }}</span>
+                <span class="block truncate text-[10px] text-neutral-500">{{ Auth::user()->email }}</span>
+            </span>
+        </a>
+        <form method="POST" action="{{ route('logout') }}" class="mt-1">
+            @csrf
+            <button class="w-full rounded-md px-2 py-1.5 text-left text-xs text-neutral-600 hover:bg-neutral-100">Log out</button>
+        </form>
     </div>
-</nav>
+</aside>
+
+<header class="fixed left-[196px] right-0 top-0 z-30 flex h-[49px] items-center border-b border-black/10 bg-white px-5">
+    <button type="button" class="text-xl leading-none" aria-label="Toggle navigation">☰</button>
+</header>

@@ -14,29 +14,17 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100">
-            @include('layouts.navigation')
+    <body class="bg-[#efefef] font-sans text-black antialiased">
+        @include('layouts.navigation')
 
-            <!-- Page Heading -->
-            @isset($header)
-                <header class="bg-white shadow">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-                        {{ $header }}
-                    </div>
-                </header>
-            @endisset
+        <main class="min-h-screen pl-[196px] pt-[49px]">
+            @if (session('status'))
+                <div class="mx-auto max-w-[1180px] px-8 pt-5">
+                    <p class="rounded-md border border-black/20 bg-white px-4 py-3 text-sm">{{ session('status') }}</p>
+                </div>
+            @endif
 
-            <!-- Page Content -->
-            <main>
-                @if (session('status'))
-                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-                        <p class="rounded-md bg-green-50 px-4 py-3 text-sm text-green-800">{{ session('status') }}</p>
-                    </div>
-                @endif
-
-                {{ $slot }}
-            </main>
-        </div>
+            {{ $slot }}
+        </main>
     </body>
 </html>

@@ -1,3 +1,95 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Keep the application monochrome, including components inherited from Breeze. */
+[class*="bg-indigo-"], [class*="bg-red-"], [class*="bg-green-"], [class*="bg-yellow-"] {
+    background-color: #fff !important;
+}
+
+[class*="text-indigo-"], [class*="text-red-"], [class*="text-green-"], [class*="text-yellow-"],
+[class*="text-blue-"] {
+    color: #000 !important;
+}
+
+.bg-indigo-600, .bg-red-600, .bg-black {
+    background-color: #000 !important;
+    color: #fff !important;
+}
+
+@layer components {
+    .ds-nav {
+        @apply mb-1 flex items-center gap-2.5 rounded-md px-3 py-2.5 text-xs text-neutral-700;
+    }
+
+    .ds-nav:hover {
+        @apply bg-neutral-100 text-black;
+    }
+
+    .ds-nav-active {
+        @apply bg-black text-white;
+    }
+
+    .ds-nav-active:hover {
+        @apply bg-black text-white;
+    }
+
+    .ds-page {
+        @apply mx-auto max-w-[1180px] px-8 py-7;
+    }
+
+    .ds-card {
+        @apply rounded-lg border border-black/[0.06] bg-white;
+    }
+
+    .ds-input {
+        @apply block w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm text-black outline-none focus:border-black focus:ring-1 focus:ring-black;
+    }
+
+    .ds-button {
+        @apply inline-flex items-center justify-center rounded-md border border-black bg-black px-4 py-2 text-xs font-medium text-white hover:bg-white hover:text-black;
+    }
+
+    .ds-button-secondary {
+        @apply inline-flex items-center justify-center rounded-md border border-neutral-400 bg-white px-4 py-2 text-xs font-medium text-black hover:border-black;
+    }
+}
+
+/* Slightly larger, consistent application type scale. */
+.text-\[10px\] {
+    font-size: 11px;
+}
+
+.text-\[11px\] {
+    font-size: 12px;
+}
+
+.text-xs {
+    font-size: 13px;
+    line-height: 1.25rem;
+}
+
+.text-sm {
+    font-size: 14px;
+    line-height: 1.35rem;
+}
+
+.text-base {
+    font-size: 16px;
+    line-height: 1.5rem;
+}
+
+.text-lg {
+    font-size: 18px;
+    line-height: 1.75rem;
+}
+
+.text-xl {
+    font-size: 22px;
+    line-height: 1.75rem;
+}
+
+.text-2xl {
+    font-size: 26px;
+    line-height: 2rem;
+}
